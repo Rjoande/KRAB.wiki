@@ -194,6 +194,21 @@ second.
   Action Trigger on the rising edge, to switch lights on under a set altitude only while the gear is down.
 - **Smoothed control surface**: a Rate Limit right after a Player Axis source, so a fast stick flick doesn't slam a large surface instantly.
 
+## A propeller governor
+
+A common want with Breaking Ground's variable-pitch rotors: hold RPM roughly constant and let blade pitch do the work of speeding up or slowing down, instead of a fixed pitch that's only efficient at one airspeed. KRAB can build one — but not the way you'd first guess.
+
+Reading RPM back and closing a feedback loop on it (Part Field → error → Integrator → Axis Output) works, but tends to fight the rotor's own built-in **RPM Limit**, which is already holding RPM near its own ceiling whenever there's spare torque — the two loops end up fighting over the same job, and it's easy to end up chasing gains that never quite settle. The simpler, reliable approach: leave RPM entirely to the rotor, and have KRAB drive **blade pitch as a function of airspeed** instead — the same thing a player would do by hand, tuned once and left alone.
+
+1. **Vessel State → Surface speed** (not Indicated Air Speed: the relationship you're capturing is kinematic, not density-dependent) feeding a **Remap** with a [response curve](#the-response-curve-editor), feeding an **Axis Output** on the blade's *Deploy Angle*.
+2. Leave the rotor's own **RPM Limit** near its natural maximum and set **Torque Limit** to whatever the engine should deliver at full throttle: these are your manual "RPM ceiling" and "power available" controls, independent of KRAB (both are assignable to an Axis Group too, if you want a manual throttle-style lever for the second one).
+3. Fly a few throttle settings, note the speed you settle at each time, and what pitch keeps the blade's angle of attack in a sane, efficient range (a handful of degrees, nowhere near stall) at that speed. Add each (speed, pitch) pair as a point on the curve.
+4. Fly it: as speed changes, the curve supplies the matching pitch: no feedback loop, no gains to tune, nothing that can oscillate or wind up.
+
+> **[SCREENSHOT PLACEHOLDER]** The three-node graph described above (Surface speed → Remap with curve → Axis Output on Deploy Angle), plus the curve editor showing a handful of measured points.
+
+The curve is specific to that rotor/blade/RPM Limit combination — change any of them and it needs re-measuring, the same way you'd re-trim a real propeller for a different engine.
+
 ## Troubleshooting
 
 - **"not bound"** next to a target — no part/field has been picked yet for that output. Click **Pick target…**.
