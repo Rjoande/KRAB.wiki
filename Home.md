@@ -6,7 +6,7 @@ KAL-1000 plays back a sequence you record ahead of time, the KRAB-9000 *listens*
 The editor looks like a lot at first glance. This guide walks through it piece by piece, starting from the mental model that makes the rest click
 into place.
 
-![The KRAB-9000 part](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-1-thumb.png)
+![The KRAB-9000 part](images/KRAB_screenshot-1-thumb.png)
 
 ## Contents
 
@@ -16,7 +16,7 @@ into place.
 - [Your first output, step by step](#your-first-output-step-by-step)
 - [The source picker](#the-source-picker)
 - [Combining terms](#combining-terms)
-- [Growing the tree: Term, Group, Filter](#growing-the-tree-term-group-filter)
+- [Growing the tree](#growing-the-tree)
 - [The filter catalog](#the-filter-catalog)
 - [Logic gates and conditions](#logic-gates-and-conditions)
 - [The response curve editor](#the-response-curve-editor)
@@ -49,11 +49,11 @@ Every node shows its **live value** on the right, whether you're in the VAB (dri
 Right-click the KRAB-9000 part and choose **Open KRAB Editor**. The window that opens is independent of the stock right-click menu — you can close the
 menu and keep working in it.
 
-![The part's right-click (PAW) menu in the VAB](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-2-PAW.png)
+![The part's right-click (PAW) menu in the VAB](images/KRAB_screenshot-2-PAW.png)
 
 ## The editor window, region by region
 
-![The full editor window in the VAB](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-3-Editor.png)
+![The full editor window in the VAB](images/KRAB_screenshot-3-Editor.png)
 
 - **Titlebar.** An editable name field (this is the KRAB's own display name, independent of the part's), undo/redo, a status badge (*EDITOR ·
   SIMULATED* in the VAB/SPH, *IN FLIGHT · LIVE* when flying), and the close button.
@@ -78,26 +78,34 @@ menu and keep working in it.
    VAB, nothing written to your vessel yet.
 7. Set **inMin**/**inMax** on the output (in the target card) to the input range you expect, so the mapping onto the target's own range makes sense.
 
-![The tree area showing a single Axis Output with one Player Axis (Pitch) term feeding it, and its live VALUE.](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-3-Editor.png)
+![The tree area showing a single Axis Output with one Player Axis (Pitch) term feeding it, and its live VALUE.](images/KRAB_screenshot-3-Editor.png)
 
 ## The source picker
 
-Opened from **+ Start building**, or by clicking an existing term's name (the "▾" button), or from **+ Filter**'s sibling **OPERATORS** family. Entries
-are grouped by family:
+One picker for everything that can feed a port, sources and operators alike. It opens from **+ Start building**, from **+ Term** under a group, by
+clicking an existing term's name (the "▾" button), or from the "▾" next to an emptied input. Entries are grouped by family. Click a family's header
+(▸ / ▾) to open or close it: they all start closed, then stay the way you left them for the rest of the game session.
 
-- **PLAYER AXES (RAW INPUT)** — the stick, exactly as you're moving it, before SAS/autopilot touches it.
+- **CONSTANT** — always at the top: a fixed number you type in.
+- **PLAYER AXES (RAW INPUT)** — the stick, exactly as you're moving it, before SAS/autopilot touches it. With [KRILL](https://github.com/Rjoande/KRILL)
+  v0.3.0+ installed, a **Pick KRILL axis…** button here adds its virtual axes (5 and up).
 - **EFFECTIVE COMMAND (POST-AUTOPILOT)** — the same channels, but *after* SAS/MechJeb/whatever autopilot has fed in. Use this if you want KRAB to
-  react to what the vessel actually ends up doing, not just what you pressed. **VESSEL STATE** — live telemetry: speed, altitude, dynamic pressure,
-  g-force, rotation rate, and more.
-- **ACTION GROUPS** — a stock or custom action group's on/off state, as a 0/1 signal.
-- **KRAB INPUT SLOTS** — this controller's own 4 assignable slots (bind them to an Action Group in the part's right-click menu, same idea as the KAL's
-  own axis groups).
-- **CONSTANT** — a fixed number you type in.
-- **OPERATORS** — nest an operator directly into this port instead of a plain source (e.g. put a Rate Limit right inside a Weighted Sum's term).
+  react to what the vessel actually ends up doing, not just what you pressed.
+- **VESSEL STATE** — live telemetry: speed, altitude, dynamic pressure, g-force, rotation rate, attitude, mass, and more.
+- **ACTION GROUPS** — a stock or custom action group's on/off state, as a 0/1 signal. With KRILL v0.2+ installed, a **Pick KRILL group…** button here
+  adds its extended groups (11 and up).
+- **PART FIELD** — a live numeric or on/off value read straight off a specific part (a rotor's RPM, a hinge's angle, a control surface's angle of
+  attack...). Click **Pick target…**, then the part in the 3D scene, then the field.
+- **KRAB INPUT SLOTS** — this controller's own 4 assignable slots. Only shown while the part's **Show Input Axes** toggle is on (see
+  [the PAW fields](#the-right-click-menu-paw-fields)).
+- **MATH**, **FILTERS**, **LOGIC** — put an operator directly into this port instead of a plain source: Weighted Sum, Product, Divide, Power,
+  trigonometry and the rest in MATH; Remap, Rate Limit, Hold and the other signal shapers in FILTERS; Comparator and the logic gates in LOGIC. The
+  new operator comes with its inputs already filled with Constant 0, ready to be replaced. This is also how you nest one operator inside another,
+  e.g. a Rate Limit right inside a Weighted Sum's term.
 - **REUSE A SIGNAL** — wire in a node that already exists elsewhere in the graph, instead of creating a new one. Useful when two branches need the
   same live value (a "fan-out"). It's not offered anywhere it would create a loop.
 
-![The source picker popup open](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-4-picker.png)
+![The source picker popup open](images/KRAB_screenshot-4-picker.png)
 
 ## Combining terms
 
@@ -109,18 +117,19 @@ logic gates.
 listed (top to bottom) — not one shared number for everyone. With three terms you might write `1, 0.5, -1`: the first term counts in full, the
 second at half strength, the third gets subtracted. Leave an entry out and it defaults to `1`.
 
-![A Weighted Sum with 3 terms](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-5-WeightedSum.png)
+![A Weighted Sum with 3 terms](images/KRAB_screenshot-5-WeightedSum.png)
 
-## Growing the tree: Term, Group, Filter
+## Growing the tree
 
-Every dynamic group (Weighted Sum, Product, Min, Max, And, Or, Xor) shows three buttons under its terms:
+Groups that take any number of terms (Weighted Sum, Product, And, Or) show a **+ Term** button under their terms. It opens the
+[source picker](#the-source-picker) for a new input: pick a source, an operator, or a reused signal. Cancel and nothing is added.
 
-- **+ Term** — adds a plain new input (a placeholder you then wire up via the source picker).
-- **+ Group** — adds a *nested* sub-group (another Weighted Sum by default) as a new term — the "parentheses" of the graph.
-- **+ Filter** — adds one of the shaping operators (Remap, Derivative, Rate Limit, Comparator, Hold) directly as a new term, since those don't combine
-  multiple terms of their own and so don't get their own +Term/+Group/+Filter row.
+Picking an operator there is how you nest: choose **Weighted Sum** from MATH and you get a sub-group, the "parentheses" of the graph; choose
+**Remap** or **Rate Limit** from FILTERS and you get a shaped term.
 
-Removing a term prunes anything feeding it exclusively (nothing is left dangling behind).
+Every row in the tree has a **✕**. On a group's term it removes the term; on a fixed input (an output's root, a Remap's input...) it empties the
+input back to a default of 0, with a "▾" next to it to wire something in again. Either way, anything feeding the removed node exclusively is pruned
+too (nothing is left dangling behind).
 
 ## The filter catalog
 
@@ -143,7 +152,7 @@ is down AND radar altitude is below 150m" feeding an **Action Trigger** that swi
 
 Click the **Curve** icon on any Remap term to open a dedicated window for shaping a custom response curve instead of a straight line.
 
-![The curve editor window open](https://github.com/Rjoande/KRAB/blob/main/docs/wiki/KRAB_screenshot-6-curve.png)
+![The curve editor window open](images/KRAB_screenshot-6-curve.png)
 
 - **Click empty space** to add a point; **drag a point** to move it. Tangents are smoothed automatically — there are no manual tangent handles.
 - The **live cursor** (a vertical line on the graph, plus a readout) follows the real input in flight, or the VAB/SPH simulator's slider otherwise.
@@ -182,8 +191,10 @@ second.
 
 - **KRAB Name** — this controller's own display name (also editable from the editor's titlebar).
 - **Priority** — arbitration priority, same scheme the KAL-1000 uses when more than one controller (KAL or KRAB) targets the same field.
-- **KRAB Input 1–4** — four assignable slots, bindable to Action Groups from the vessel's Action Group editor, exactly like a KAL's own axis groups.
-  Wire them into a graph via the **KRAB INPUT SLOTS** source family.
+- **Show Input Axes** — off by default. Turn it on to show this controller's 4 input slots, here, in the stock **Axis Groups** screen and in the
+  picker's **KRAB INPUT SLOTS** family. Slots you already bound keep working while hidden.
+- **KRAB Input 1–4** — the four slots themselves (only while Show Input Axes is on): bind them to an axis from the stock Axis Groups screen, exactly
+  like a KAL's own fields, then wire them into a graph via the **KRAB INPUT SLOTS** source family.
 - **KRAB Graph** — a one-line status: `N node(s), valid`, or an error count if the graph doesn't validate.
 
 ## A few recipes
