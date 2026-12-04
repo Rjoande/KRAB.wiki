@@ -83,7 +83,8 @@ menu and keep working in it.
 ## The source picker
 
 One picker for everything that can feed a port, sources and operators alike. It opens from **+ Start building**, from **+ Term** under a group, by
-clicking an existing term's name (the "▾" button), or from the "▾" next to an emptied input. Entries are grouped by family. Click a family's header
+clicking an existing term's name (the "▾" button), from the "▾" next to an emptied input, or from a group's own name to replace its operator
+(see [Combining terms](#combining-terms)). Entries are grouped by family. Click a family's header
 (▸ / ▾) to open or close it: they all start closed, then stay the way you left them for the rest of the game session.
 
 - **CONSTANT** — always at the top: a fixed number you type in.
@@ -100,7 +101,9 @@ clicking an existing term's name (the "▾" button), or from the "▾" next to a
   [the PAW fields](#the-right-click-menu-paw-fields)).
 - **MATH**, **FILTERS**, **LOGIC** — put an operator directly into this port instead of a plain source: Weighted Sum, Product, Divide, Power,
   trigonometry and the rest in MATH; Remap, Rate Limit, Hold and the other signal shapers in FILTERS; Comparator and the logic gates in LOGIC. The
-  new operator comes with its inputs already filled with Constant 0, ready to be replaced. This is also how you nest one operator inside another,
+  new operator comes with its inputs already filled with placeholder Constants, ready to be replaced: 1 wherever 0 would cancel the result (every
+  Product and AND term, Divide's divisor, Power's exponent, Arctangent2's x, Hold's gate), 0 everywhere else. A Constant picked from the CONSTANT entry
+  follows the same rule. This is also how you nest one operator inside another,
   e.g. a Rate Limit right inside a Weighted Sum's term.
 - **REUSE A SIGNAL** — wire in a node that already exists elsewhere in the graph, instead of creating a new one. Useful when two branches need the
   same live value (a "fan-out"). It's not offered anywhere it would create a loop.
@@ -109,9 +112,19 @@ clicking an existing term's name (the "▾" button), or from the "▾" next to a
 
 ## Combining terms
 
-The default combinator when you start a new group is **Weighted Sum** — it adds all its terms together, each multiplied by its own weight. Click the
-↻ button next to a group's name to cycle through the other combinators that fit its current number of terms: Product, Min, Max, Gated Blend, and the
-logic gates.
+The default combinator when you start a new group is **Weighted Sum** — it adds all its terms together, each multiplied by its own weight. To use a
+different one, click the group's name (it's a button: **Weighted Sum ▾**). The picker opens as **REPLACE Weighted Sum WITH**: pick any operator from
+MATH, FILTERS or LOGIC and the group changes in place, keeping its terms. Picking a source or a reused signal instead replaces the whole group, as on
+any other row.
+
+If the new operator takes fewer inputs than the group has terms (three terms into a Min, which takes two), the extra terms **freeze** rather than
+being deleted: they stay in the tree, faded and showing "—", and are not evaluated. Switch back to an operator that uses them and they come back to
+life with their values intact. The ✕ on a frozen row removes it, branch included. Going the other way, an operator that needs more inputs than you
+have gets the missing ones as placeholder Constants (see [the source picker](#the-source-picker)).
+
+**Divide** never breaks the graph: a divisor closer to 0 than 0.000001 is treated as 0.000001 (sign kept), so a live signal crossing zero makes the
+output saturate rather than jump. A Constant 0 typed as the divisor shows a yellow warning. If you need a sensible floor (dividing by dynamic
+pressure or air density, which get tiny high up), feed the divisor through a **Max** with the floor you want.
 
 **A note on the "w" field**, since it isn't obvious at a glance: it's a **comma-separated list**, one weight per term, in the order the terms are
 listed (top to bottom) — not one shared number for everyone. With three terms you might write `1, 0.5, -1`: the first term counts in full, the
