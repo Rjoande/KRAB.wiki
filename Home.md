@@ -49,6 +49,9 @@ Every node shows its **live value** on the right, whether you're in the VAB (dri
 Right-click the KRAB-9000 part and choose **Open KRAB Editor**. The window that opens is independent of the stock right-click menu — you can close the
 menu and keep working in it.
 
+It stays visible and usable while the game is paused, behind the pause menu; F2 hides it with the rest of the UI. With the pointer over the window, Esc
+does not open the pause menu: move the pointer away first.
+
 ![The part's right-click (PAW) menu in the VAB](images/KRAB_screenshot-2-PAW.png)
 
 ## The editor window, region by region
@@ -82,7 +85,7 @@ menu and keep working in it.
 
 ## The source picker
 
-One picker for everything that can feed a port, sources and operators alike. It opens from **+ Start building**, from **+ Term** under a group, by
+One picker for everything that can feed a port, sources and operators alike. It opens from **+ Term** under a group, by
 clicking an existing term's name (the "▾" button), from the "▾" next to an emptied input, or from a group's own name to replace its operator
 (see [Combining terms](#combining-terms)). Entries are grouped by family. Click a family's header
 (▸ / ▾) to open or close it: they all start closed, then stay the way you left them for the rest of the game session.
@@ -144,12 +147,19 @@ Every row in the tree has a **✕**. On a group's term it removes the term; on a
 input back to a default of 0, with a "▾" next to it to wire something in again. Either way, anything feeding the removed node exclusively is pruned
 too (nothing is left dangling behind).
 
+A **reused signal** (see REUSE A SIGNAL in [the source picker](#the-source-picker)) shows as a single row marked **↗**, with its live value and a ✕.
+Hover it to see the whole expression and the tab it is *defined in*: that is the only place where you can edit it. The ✕ disconnects this input only.
+If you remove the original, the first reuse takes its place and becomes editable.
+
+![A reused signal, with the tooltip showing its expression and the tab it is defined in](images/KRAB_screenshot-7-reuse.png)
+
 ## The filter catalog
 
 | Filter | What it does |
 |---|---|
 | **Remap** | Maps an input range to an output range — linearly by default, or with a custom [response curve](#the-response-curve-editor). |
 | **Derivative** | The rate of change of its input over time — build an event out of *"is this increasing fast"* rather than a raw level. |
+| **Integrator** | Accumulates its input over time. A second input resets it, and an optional min/max clamp (**+ Clamp**) keeps the total from running away. |
 | **Rate Limit** | Limits how fast its output can change per second, regardless of how fast the input jumps — smooths out an instant response into a gradual one. |
 | **Comparator** | Outputs 1 or 0 based on a threshold, with optional hysteresis so it doesn't flicker near the edge. |
 | **Hold** | Sample-and-hold: in *track* mode it follows its input while a gate is high and freezes otherwise; in *latch* mode it captures the input on the gate's rising edge and holds it until a reset. |
@@ -191,12 +201,12 @@ Click the **Curve** icon on any Remap term to open a dedicated window for shapin
 
 One slider per source actually referenced in the graph, plus a toggle for boolean (Action Group) sources. Moving them feeds the *real* graph
 evaluator — the same one that runs in flight — so what you see in the VAB is exactly what will happen later. Nothing is ever written to the vessel from
-here, which is also why the sample-rate field on Vessel State sources ishidden in the VAB: it only affects flight sampling and has nothing to react
+here, which is also why the sample-rate field on Vessel State sources is hidden in the VAB: it only affects flight sampling and has nothing to react
 to yet.
 
 ## Undo, redo, tooltips
 
-Every edit — adding/removing a term, rewiring a port, editing a curve, cycling an operator — goes on a single undo stack (↶/↷ in the titlebar). The
+Every edit — adding/removing a term, rewiring a port, editing a curve, changing an operator — goes on a single undo stack (↶/↷ in the titlebar). The
 curve window shares the same stack. Hovering most icon buttons and any operator's name in the tree shows a short explanation after about half a
 second.
 
